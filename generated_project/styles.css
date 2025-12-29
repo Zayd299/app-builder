@@ -1,0 +1,259 @@
+/*
+ * Calculator Styles (existing)
+ */
+
+/* Root variables for theming */
+:root {
+    /* Colors */
+    --bg-color: #f0f4f8;               /* Page background */
+    --calculator-bg: #ffffff;          /* Calculator container */
+    --display-bg: #eaeaea;             /* Display background */
+    --btn-bg: #f2f2f2;                 /* Default button background */
+    --btn-bg-operator: #ff9500;        /* Operator buttons */
+    --btn-bg-equal: #34c759;           /* Equal button */
+    --btn-bg-clear: #ff3b30;           /* Clear / AC buttons */
+    --btn-text-color: #212121;        /* Default button text */
+    --btn-text-color-inverse: #ffffff;/* Text on colored buttons */
+
+    /* Tic‑Tac‑Toe specific variables */
+    --playerX-color: #d32f2f;          /* Red for X */
+    --playerO-color: #1976d2;          /* Blue for O */
+    --win-color: #ffeb3b;              /* Highlight winning cells */
+    --transition-duration: 0.2s;      /* General transition */
+
+    /* Sizing */
+    --font-size-base: 1rem;           /* Base font size */
+    --font-size-display: 2.5rem;      /* Display font size */
+    --spacing: 0.5rem;                /* General spacing */
+    --button-height: 60px;            /* Button height */
+}
+
+/* Global box‑sizing */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Body – centre the calculator */
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-color);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: var(--font-size-base);
+    color: #212121;
+    padding: var(--spacing);
+}
+
+/* Calculator container */
+.calculator {
+    background-color: var(--calculator-bg);
+    width: 90vw;
+    max-width: 400px;
+    border-radius: 1rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Display */
+#display {
+    background-color: var(--display-bg);
+    padding: var(--spacing);
+    text-align: right;
+    font-size: var(--font-size-display);
+    line-height: 1.2;
+    overflow-x: auto;
+    white-space: nowrap;
+    /* Ensure the display stays on top of the layout */
+    flex: 0 0 auto;
+}
+
+/* Buttons grid */
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing);
+    padding: var(--spacing);
+    flex: 1 1 auto;
+    background-color: var(--calculator-bg);
+}
+
+/* Base button style */
+.btn {
+    height: var(--button-height);
+    font-size: 1.2rem;
+    background-color: var(--btn-bg);
+    color: var(--btn-text-color);
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Operator button */
+.btn-operator {
+    background-color: var(--btn-bg-operator);
+    color: var(--btn-text-color-inverse);
+}
+
+/* Equal button */
+.btn-equal {
+    background-color: var(--btn-bg-equal);
+    color: var(--btn-text-color-inverse);
+}
+
+/* Clear / AC buttons */
+.btn-clear {
+    background-color: var(--btn-bg-clear);
+    color: var(--btn-text-color-inverse);
+}
+
+/* Interaction states */
+.btn:active {
+    transform: scale(0.96);
+    /* Slightly darker background for feedback */
+    filter: brightness(0.9);
+}
+
+.btn:focus-visible {
+    outline: 3px solid #0066ff;
+    outline-offset: 2px;
+}
+
+/* ---------- Tic‑Tac‑Toe Styles ---------- */
+
+/* Game container – centers the board and adds spacing */
+#game-container {
+    max-width: 500px;
+    width: 100%;
+    margin: var(--spacing) auto;
+    padding: var(--spacing);
+    background-color: var(--calculator-bg);
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing);
+}
+
+/* Board – 3x3 grid */
+#board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    width: 100%;
+    max-width: 90vw; /* responsive */
+    aspect-ratio: 1; /* keep square */
+}
+
+/* Individual cells */
+.cell {
+    aspect-ratio: 1;
+    font-size: 3rem;
+    background-color: var(--btn-bg);
+    border: 2px solid #ccc;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color var(--transition-duration) ease, transform var(--transition-duration) ease;
+    user-select: none;
+}
+
+.cell:hover,
+.cell:focus-visible {
+    background-color: #e0e0e0;
+    outline: none;
+}
+
+.cell:active {
+    transform: scale(0.95);
+}
+
+/* Winning cell highlight */
+.cell.won {
+    background-color: var(--win-color) !important;
+    animation: pulse 1s infinite alternate;
+}
+
+@keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.05); }
+}
+
+/* Turn indicator */
+#turn-indicator {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--playerX-color);
+}
+
+/* Change colour based on player – JS will toggle a class */
+#turn-indicator.player-o {
+    color: var(--playerO-color);
+}
+
+/* Score board – side‑by‑side layout */
+#score-board {
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+    font-size: 1rem;
+    gap: var(--spacing);
+}
+
+#score-board div {
+    flex: 1;
+    text-align: center;
+}
+
+/* Reset button */
+#reset-button {
+    padding: var(--spacing) calc(var(--spacing) * 2);
+    background-color: var(--btn-bg-clear);
+    color: var(--btn-text-color-inverse);
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color var(--transition-duration) ease;
+}
+
+#reset-button:hover {
+    background-color: #e53935; /* slightly darker */
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+    :root {
+        --font-size-display: 2rem;
+        --button-height: 50px;
+        --spacing: 0.4rem;
+    }
+    .btn {
+        font-size: 1rem;
+    }
+    /* Tic‑Tac‑Toe responsive tweaks */
+    #board {
+        gap: 3px;
+    }
+    .cell {
+        font-size: 2.5rem;
+    }
+    #turn-indicator {
+        font-size: 1rem;
+    }
+    #reset-button {
+        font-size: 0.9rem;
+    }
+}
