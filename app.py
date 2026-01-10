@@ -21,7 +21,7 @@ recursion_limit = st.slider(
     "Recursion Limit",
     min_value=10,
     max_value=300,
-    value=100
+    value=50
 )
 
 if st.button("Generate Project"):
@@ -31,39 +31,30 @@ if st.button("Generate Project"):
 
     with st.spinner("Running agent graph..."):
         try:
-            safe_limit = 10
-
             result = agent.invoke(
                 {"user_prompt": user_prompt},
-                {"recursion_limit": 5}
+                {"recursion_limit": recursion_limit}
             )
 
-
-
-           
             st.success("Project generated successfully!")
             st.subheader("Final State")
             st.json(result)
 
-            # ---- LIVE UI PREVIEW ----
-            if os.path.exists("index.html"):
-                st.subheader("🖥️ Live App Preview")
-
-                with open("index.html", "r", encoding="utf-8") as f:
-                    html_code = f.read()
-
-                components.html(
-                    html_code,
-                    height=500,
-                    scrolling=True
-                )
-            else:
-                st.info("No UI files found. The project may not be a web app.")
-
         except Exception:
-            st.error("Something went wrong while running the agent.")
+            st.warning("Agent stopped early, showing generated files if available.")
             st.code(traceback.format_exc())
 
+    # ---- LIVE UI PREVIEW (ALWAYS TRY) ----
+    if os.path.exists("index.html"):
+        st.subheader("🖥️ Live App Preview")
 
+        with open("index.html", "r", encoding="utf-8") as f:
+            html_code = f.read()
 
-
+        components.html(
+            html_code,
+            height=500,
+            scrolling=True
+        )
+    else:
+        st.info("No UI files found. The project may not be a web app.")
