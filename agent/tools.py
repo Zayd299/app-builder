@@ -14,14 +14,18 @@ def safe_path_for_project(path: str) -> pathlib.Path:
     return p
 
 
+
+
+import os
+
 @tool
 def write_file(path: str, content: str) -> str:
-    """Writes content to a file at the specified path within the project root."""
-    p = safe_path_for_project(path)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    with open(p, "w", encoding="utf-8") as f:
+    """Write content to a file at the given path."""
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
         f.write(content)
-    return f"WROTE:{p}"
+    return f"Written to {path}"
+
 
 
 @tool
@@ -59,4 +63,5 @@ def run_cmd(cmd: str, cwd: str = None, timeout: int = 30) -> Tuple[int, str, str
 
 def init_project_root():
     PROJECT_ROOT.mkdir(parents=True, exist_ok=True)
+
     return str(PROJECT_ROOT)
