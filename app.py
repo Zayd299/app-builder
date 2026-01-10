@@ -1,5 +1,7 @@
 import streamlit as st
 import traceback
+import os
+import streamlit.components.v1 as components
 from agent.graph import agent
 
 st.set_page_config(page_title="AI App Builder", layout="centered")
@@ -11,7 +13,7 @@ st.write("Generate a project using AI agents.")
 
 user_prompt = st.text_area(
     "Enter your project prompt",
-    placeholder="e.g. Build a SaaS app using FastAPI and React",
+    placeholder="e.g. Build a simple calculator web app",
     height=150
 )
 
@@ -38,7 +40,21 @@ if st.button("Generate Project"):
             st.subheader("Final State")
             st.json(result)
 
+            # ---- LIVE UI PREVIEW ----
+            if os.path.exists("index.html"):
+                st.subheader("🖥️ Live App Preview")
+
+                with open("index.html", "r", encoding="utf-8") as f:
+                    html_code = f.read()
+
+                components.html(
+                    html_code,
+                    height=500,
+                    scrolling=True
+                )
+            else:
+                st.info("No UI files found. The project may not be a web app.")
+
         except Exception:
             st.error("Something went wrong while running the agent.")
             st.code(traceback.format_exc())
-
