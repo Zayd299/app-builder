@@ -78,15 +78,23 @@ def coder_agent(state: dict) -> dict:
                 "content": coder_system_prompt()
             },
             {
-                "role": "user",
-                "content": (
-                    f"Task: {task_desc}\n"
-                    f"File: {current_task.filepath}\n"
-                    f"Existing content:\n{existing_content}\n\n"
-                    "Create or update the file using write_file(path, content). "
-                    "Keep the solution minimal."
-                )
-            }
+    "role": "user",
+    "content": (
+        "You are writing a code file.\n\n"
+        f"Task: {task_desc}\n"
+        f"File path: {current_task.filepath}\n\n"
+        "RULES:\n"
+        "- You MUST use the tool write_file.\n"
+        "- Tool arguments MUST be valid JSON.\n"
+        "- Write the COMPLETE file content.\n"
+        "- Do NOT import files that do not exist.\n"
+        "- Do NOT explain anything.\n\n"
+        "Existing content (may be empty):\n"
+        f"{existing_content}\n\n"
+        "Now write the file."
+    )
+}
+
         ]
     })
 
@@ -109,6 +117,7 @@ graph.add_conditional_edges(
 
 graph.set_entry_point("planner")
 agent = graph.compile()
+
 
 
 
