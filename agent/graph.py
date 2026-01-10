@@ -54,41 +54,30 @@ def coder_agent(state: dict) -> dict:
 
     steps = coder_state.task_plan.implementation_steps
 
+    # ✅ TERMINATION
     if coder_state.current_step_idx >= len(steps):
         return {"coder_state": coder_state, "status": "DONE"}
 
     current_task = steps[coder_state.current_step_idx]
 
-    try:
-        existing_content = read_file.run(current_task.filepath)[:2000]
-    except Exception:
-        existing_content = ""
-
-    react_agent = create_react_agent(
-        llm,
-        [read_file, write_file, list_files, get_current_directory]
+    prompt = (
+        "You are generating a frontend web application file.\n\n"
+        f"File path: {current_task.filepath}\n\n"
+        "RULES:\n"
+        "- Generate ONLY HTML, CSS, or JavaScript (depending on file).\n"
+        "- Do NOT explain anything.\n"
+        "- Output ONLY the file content.\n\n"
+        "Now generate the full file content."
     )
 
-    react_agent.invoke({
-    "messages": [
-        {"role": "system", "content": coder_system_prompt()},
-        {
-            "role": "user",
-            "content": (
-                "You are writing a single code file.\n\n"
-                f"File path: {current_task.filepath}\n\n"
-                "CRITICAL TOOL RULES:\n"
-                "- You MUST call the tool write_file.\n"
-                "- The tool call MUST be valid JSON.\n"
-                "- The JSON MUST contain BOTH keys: path and content.\n"
-                "- NEVER call write_file with only the path.\n"
-                "- Do NOT explain anything.\n\n"
-                "Now generate the COMPLETE file content and save it using write_file."
-            )
-        }
-    ]
-})
+    # 🔥 SINGLE LLM CALL (NO LOOP)
+    content = llm.invoke(prompt).content
 
+    # 🔥 DIRECT TOOL CALL (NO REACT)
+    write_file.run(
+        path=current_task.filepath,
+        content=content
+    )
 
     coder_state.current_step_idx += 1
 
@@ -115,6 +104,7 @@ graph.add_conditional_edges(
 
 graph.set_entry_point("planner")
 agent = graph.compile()
+
 
 
 
