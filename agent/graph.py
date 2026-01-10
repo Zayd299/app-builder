@@ -101,12 +101,10 @@ def coder_agent(state: dict) -> dict:
     coder_state.current_step_idx += 1
 
 if coder_state.current_step_idx >= len(steps):
-    return {
-        "coder_state": coder_state,
-        "status": "DONE"
-    }
+    return {"coder_state": coder_state, "status": "DONE"}
 
 return {"coder_state": coder_state}
+
 
 
 
@@ -125,6 +123,7 @@ graph.add_conditional_edges(
 
 graph.set_entry_point("planner")
 agent = graph.compile()
+
 
 
 
