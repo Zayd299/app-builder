@@ -22,7 +22,7 @@ recursion_limit = st.slider(
     value=100
 )
 
-if st.button("Generate Project Plan"):
+if st.button("Generate Project "):
     if not user_prompt.strip():
         st.warning("Please enter a project prompt.")
         st.stop()
@@ -41,4 +41,5 @@ if st.button("Generate Project Plan"):
         except Exception:
             st.error("Something went wrong while running the agent.")
             st.code(traceback.format_exc())
+
 
