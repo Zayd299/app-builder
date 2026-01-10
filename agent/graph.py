@@ -97,12 +97,18 @@ graph.add_edge("planner", "architect")
 graph.add_edge("architect", "coder")
 graph.add_conditional_edges(
     "coder",
-    lambda s: "END" if s.get("status") == "DONE" else "coder",
+    lambda s: "END"
+    if s.get("coder_state") and
+       s["coder_state"].current_step_idx >= len(
+           s["coder_state"].task_plan.implementation_steps
+       )
+    else "coder",
     {"END": END, "coder": "coder"}
 )
 
 graph.set_entry_point("planner")
 agent = graph.compile()
+
 
 
 
