@@ -66,24 +66,26 @@ def coder_agent(state: dict) -> dict:
 
     react_agent = create_react_agent(
         llm,
-        [read_file, write_file, list_files, get_current_directory],
-        max_iterations=1  # 🔥 THIS IS THE KEY
+        [read_file, write_file, list_files, get_current_directory]
     )
 
-    react_agent.invoke({
-        "messages": [
-            {"role": "system", "content": coder_system_prompt()},
-            {
-                "role": "user",
-                "content": (
-                    f"Write the full content for {current_task.filepath}.\n"
-                    "Use write_file(path, content).\n"
-                    "Do not explain.\n\n"
-                    f"Existing content:\n{existing_content}"
-                )
-            }
-        ]
-    })
+    react_agent.invoke(
+        {
+            "messages": [
+                {"role": "system", "content": coder_system_prompt()},
+                {
+                    "role": "user",
+                    "content": (
+                        f"Write the full content for {current_task.filepath}.\n"
+                        "Use write_file(path, content).\n"
+                        "Do not explain.\n\n"
+                        f"Existing content:\n{existing_content}"
+                    )
+                }
+            ]
+        },
+        {"recursion_limit": 1}  # 🔥 THIS IS THE STOPPER
+    )
 
     coder_state.current_step_idx += 1
 
@@ -91,6 +93,7 @@ def coder_agent(state: dict) -> dict:
         return {"coder_state": coder_state, "status": "DONE"}
 
     return {"coder_state": coder_state}
+
 
 
 
@@ -109,6 +112,7 @@ graph.add_conditional_edges(
 
 graph.set_entry_point("planner")
 agent = graph.compile()
+
 
 
 
