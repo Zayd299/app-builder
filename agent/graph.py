@@ -57,19 +57,14 @@ def coder_agent(state: dict) -> dict:
 
     current_task = steps[coder_state.current_step_idx]
 
-    # ✅ SAFE FILE READ
+    MAX_CHARS = 2000
     try:
-        existing_content = read_file.run(current_task.filepath)
+        full_content = read_file.run(current_task.filepath)
+        existing_content = full_content[:MAX_CHARS]
     except Exception:
         existing_content = ""
 
-    system_prompt = coder_system_prompt()
-    user_prompt = (
-        f"Task: {current_task.task_description}\n"
-        f"File: {current_task.filepath}\n"
-        f"Existing content:\n{existing_content}\n\n"
-        "If the file does not exist, create it using write_file(path, content)."
-    )
+    task_desc = current_task.task_description[:500]
 
     react_agent = create_react_agent(
         llm,
@@ -78,13 +73,26 @@ def coder_agent(state: dict) -> dict:
 
     react_agent.invoke({
         "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt}
+            {
+                "role": "system",
+                "content": coder_system_prompt()
+            },
+            {
+                "role": "user",
+                "content": (
+                    f"Task: {task_desc}\n"
+                    f"File: {current_task.filepath}\n"
+                    f"Existing content:\n{existing_content}\n\n"
+                    "Create or update the file using write_file(path, content). "
+                    "Keep the solution minimal."
+                )
+            }
         ]
     })
 
     coder_state.current_step_idx += 1
     return {"coder_state": coder_state}
+
 
 graph = StateGraph(dict)
 graph.add_node("planner", planner_agent)
@@ -101,6 +109,7 @@ graph.add_conditional_edges(
 
 graph.set_entry_point("planner")
 agent = graph.compile()
+
 
 
 
