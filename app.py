@@ -31,11 +31,14 @@ if st.button("Generate Project"):
 
     with st.spinner("Running agent graph..."):
         try:
+            safe_limit = min(recursion_limit, 20)
+
             result = agent.invoke(
                 {"user_prompt": user_prompt},
-                {"recursion_limit": recursion_limit}
+                {"recursion_limit": safe_limit}
             )
 
+           
             st.success("Project generated successfully!")
             st.subheader("Final State")
             st.json(result)
@@ -58,3 +61,4 @@ if st.button("Generate Project"):
         except Exception:
             st.error("Something went wrong while running the agent.")
             st.code(traceback.format_exc())
+
