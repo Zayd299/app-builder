@@ -46,21 +46,29 @@ def architect_agent(state: dict) -> dict:
 def coder_agent(state: dict) -> dict:
     coder_state: CoderState = state.get("coder_state")
     if coder_state is None:
-        coder_state = CoderState(task_plan=state["task_plan"], current_step_idx=0)
+        coder_state = CoderState(
+            task_plan=state["task_plan"],
+            current_step_idx=0
+        )
 
     steps = coder_state.task_plan.implementation_steps
     if coder_state.current_step_idx >= len(steps):
         return {"coder_state": coder_state, "status": "DONE"}
 
     current_task = steps[coder_state.current_step_idx]
-    existing_content = read_file.run(current_task.filepath)
+
+    # ✅ SAFE FILE READ
+    try:
+        existing_content = read_file.run(current_task.filepath)
+    except Exception:
+        existing_content = ""
 
     system_prompt = coder_system_prompt()
     user_prompt = (
         f"Task: {current_task.task_description}\n"
         f"File: {current_task.filepath}\n"
-        f"Existing content:\n{existing_content}\n"
-        "Use write_file(path, content) to save your changes."
+        f"Existing content:\n{existing_content}\n\n"
+        "If the file does not exist, create it using write_file(path, content)."
     )
 
     react_agent = create_react_agent(
@@ -93,5 +101,6 @@ graph.add_conditional_edges(
 
 graph.set_entry_point("planner")
 agent = graph.compile()
+
 
 
