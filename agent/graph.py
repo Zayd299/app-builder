@@ -76,15 +76,22 @@ def coder_agent(state: dict) -> dict:
                 {
                     "role": "user",
                     "content": (
-                        f"Write the full content for {current_task.filepath}.\n"
-                        "Use write_file(path, content).\n"
-                        "Do not explain.\n\n"
-                        f"Existing content:\n{existing_content}"
+                        "You are writing a single code file.\n\n"
+                        f"File path: {current_task.filepath}\n\n"
+                        "CRITICAL TOOL RULES:\n"
+                        "- You MUST call the tool write_file.\n"
+                        "- The tool call MUST be valid JSON.\n"
+                        "- The JSON MUST contain BOTH keys: path and content.\n"
+                        "- NEVER call write_file with only the path.\n"
+                        "- Example (this is ONLY an example):\n"
+                        "  write_file({\"path\": \"index.html\", \"content\": \"<html>...</html>\"})\n"
+                        "- Do NOT explain anything.\n\n"
+                        "Now generate the COMPLETE file content and save it using write_file."
                     )
                 }
             ]
         },
-        {"recursion_limit": 1}  # 🔥 THIS IS THE STOPPER
+        {"recursion_limit": 1}
     )
 
     coder_state.current_step_idx += 1
@@ -112,6 +119,7 @@ graph.add_conditional_edges(
 
 graph.set_entry_point("planner")
 agent = graph.compile()
+
 
 
 
