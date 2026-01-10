@@ -2,6 +2,7 @@ import streamlit as st
 import traceback
 
 from agent.graph import agent
+st.caption("This is a live agent-based system. Files are generated dynamically during execution.")
 
 st.set_page_config(page_title="AI App Builder", layout="centered")
 
@@ -41,5 +42,20 @@ if st.button("Generate Project "):
         except Exception:
             st.error("Something went wrong while running the agent.")
             st.code(traceback.format_exc())
+
+st.subheader("✅ Project Generated")
+
+coder_state = result.get("coder_state")
+if coder_state:
+    task_plan = coder_state.task_plan
+    st.write("### Files Created:")
+
+    for file in task_plan.files:
+        st.write(f"📄 {file.path}")
+        try:
+            with open(file.path, "r", encoding="utf-8") as f:
+                st.code(f.read(), language="python")
+        except Exception:
+            st.warning(f"Could not read {file.path}")
 
 
