@@ -69,30 +69,26 @@ def coder_agent(state: dict) -> dict:
         [read_file, write_file, list_files, get_current_directory]
     )
 
-    react_agent.invoke(
+    react_agent.invoke({
+    "messages": [
+        {"role": "system", "content": coder_system_prompt()},
         {
-            "messages": [
-                {"role": "system", "content": coder_system_prompt()},
-                {
-                    "role": "user",
-                    "content": (
-                        "You are writing a single code file.\n\n"
-                        f"File path: {current_task.filepath}\n\n"
-                        "CRITICAL TOOL RULES:\n"
-                        "- You MUST call the tool write_file.\n"
-                        "- The tool call MUST be valid JSON.\n"
-                        "- The JSON MUST contain BOTH keys: path and content.\n"
-                        "- NEVER call write_file with only the path.\n"
-                        "- Example (this is ONLY an example):\n"
-                        "  write_file({\"path\": \"index.html\", \"content\": \"<html>...</html>\"})\n"
-                        "- Do NOT explain anything.\n\n"
-                        "Now generate the COMPLETE file content and save it using write_file."
-                    )
-                }
-            ]
-        },
-        {"recursion_limit": 1}
-    )
+            "role": "user",
+            "content": (
+                "You are writing a single code file.\n\n"
+                f"File path: {current_task.filepath}\n\n"
+                "CRITICAL TOOL RULES:\n"
+                "- You MUST call the tool write_file.\n"
+                "- The tool call MUST be valid JSON.\n"
+                "- The JSON MUST contain BOTH keys: path and content.\n"
+                "- NEVER call write_file with only the path.\n"
+                "- Do NOT explain anything.\n\n"
+                "Now generate the COMPLETE file content and save it using write_file."
+            )
+        }
+    ]
+})
+
 
     coder_state.current_step_idx += 1
 
@@ -119,6 +115,7 @@ graph.add_conditional_edges(
 
 graph.set_entry_point("planner")
 agent = graph.compile()
+
 
 
 
