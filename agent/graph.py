@@ -48,35 +48,33 @@ def coder_agent(state: dict) -> dict:
     step_idx = state.get("step_idx", 0)
     steps = task_plan.implementation_steps
 
-    # ✅ STOP CONDITION (absolute)
+    # ✅ stop condition
     if step_idx >= len(steps):
         return state
 
-    current_task = steps[step_idx]
+    task = steps[step_idx]
 
-    prompt = (
-        "You are generating a frontend web application file.\n\n"
-        f"File path: {current_task.filepath}\n\n"
-        "RULES:\n"
-        "- Generate ONLY valid HTML, CSS, or JavaScript depending on file.\n"
-        "- Do NOT explain anything.\n"
-        "- Output ONLY the file content.\n\n"
-        "Now generate the full file content."
-    )
+    prompt = f"""
+Generate ONLY the full content of the file: {task.filepath}
+
+Rules:
+- No explanation
+- No markdown
+- Output only valid code
+"""
 
     content = llm.invoke(prompt).content
 
     write_file.run({
-        "path": current_task.filepath,
+        "path": task.filepath,
         "content": content
     })
 
-    # ✅ RETURN NEW STATE (NO MUTATION)
+    # ✅ return NEW state (LangGraph requirement)
     return {
         "task_plan": task_plan,
         "step_idx": step_idx + 1
     }
-
 
 
 graph = StateGraph(dict)
@@ -90,12 +88,16 @@ graph.add_edge("architect", "coder")
 
 graph.add_conditional_edges(
     "coder",
-    lambda s: END if s["step_idx"] >= len(s["task_plan"].implementation_steps) else "coder",
+    lambda s: END
+    if s["step_idx"] >= len(s["task_plan"].implementation_steps)
+    else "coder",
     {"coder": "coder", END: END}
 )
 
+
 graph.set_entry_point("planner")
 agent = graph.compile()
+
 
 
 
