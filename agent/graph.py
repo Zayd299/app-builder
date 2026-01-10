@@ -26,22 +26,30 @@ llm = ChatGroq(
 
 def planner_agent(state: dict) -> dict:
     user_prompt = state["user_prompt"]
+
     resp = llm.with_structured_output(Plan).invoke(
         planner_prompt(user_prompt)
     )
-    if resp is None:
-        raise ValueError("Planner did not return a valid response.")
-    return {"plan": resp}
+
+    return {
+        "plan": resp,
+        "user_prompt": user_prompt  # ✅ pass through
+    }
 
 def architect_agent(state: dict) -> dict:
-    plan: Plan = state["plan"]
+    plan = state["plan"]
+
     resp = llm.with_structured_output(TaskPlan).invoke(
         architect_prompt(plan=plan.model_dump_json())
     )
-    if resp is None:
-        raise ValueError("Architect failed.")
+
     resp.plan = plan
-    return {"task_plan": resp}
+
+    return {
+        "task_plan": resp,
+        "user_prompt": state["user_prompt"]  # ✅ pass through
+    }
+
 
 def coder_agent(state: dict) -> dict:
     task_plan = state["task_plan"]
@@ -55,13 +63,27 @@ def coder_agent(state: dict) -> dict:
     task = steps[step_idx]
 
     prompt = f"""
-Generate ONLY the full content of the file: {task.filepath}
+You are generating a WEB APPLICATION based on the user's request.
 
-Rules:
-- No explanation
+USER REQUEST:
+{user_prompt}
+
+FILE TO GENERATE:
+{task.filepath}
+
+MANDATORY RULES:
+- The generated UI MUST directly satisfy the user request
+- Do NOT generate a generic landing page unless explicitly requested
+- If the app requires interaction, include JavaScript
+- If the app requires layout or styling, include minimal CSS
+- If generating index.html, include HTML + CSS + JS (inline is OK)
+- Output ONLY valid code
 - No markdown
-- Output only valid code
+- No explanations
+
+Now generate the COMPLETE file content.
 """
+
 
     content = llm.invoke(prompt).content
 
@@ -97,6 +119,7 @@ graph.add_conditional_edges(
 
 graph.set_entry_point("planner")
 agent = graph.compile()
+
 
 
 
