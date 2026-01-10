@@ -10,7 +10,7 @@ The system plans, structures, generates, and **renders the app live** using Stre
 ### ▶️ Try it Live
 
 **Live App:**  
-👉 **https://YOUR-STREAMLIT-APP-URL**
+👉 **https://app-builder-cnbn9wuzqtlamzzy63xe4a.streamlit.app/**
 
 > Enter a prompt like:
 > - `Build a simple calculator web app`
@@ -135,7 +135,7 @@ HTML / CSS / JavaScript
 1️⃣ Clone the Repo
 bash
 Copy code
-git clone https://github.com/your-username/ai-app-builder.git
+git clone https://github.com/zaid-khan55/app-builder.git
 cd ai-app-builder
 2️⃣ Install Dependencies
 bash
@@ -194,3 +194,4 @@ Building demo-safe AI systems
 🧑‍💻 Author
 Zaid Khan
 Aspiring Software Engineer | AI & ML Enthusiast
+
