@@ -5,8 +5,8 @@ from agent.graph import agent
 
 st.set_page_config(page_title="AI App Builder", layout="centered")
 
-st.title("🚀 AI Engineering Project Planner")
-st.write("Generate an engineering project plan using AI agents.")
+st.title("🚀 AI APP BUILDER")
+st.write("Generate a project using AI agents.")
 
 # UI input
 user_prompt = st.text_area(
@@ -41,3 +41,4 @@ if st.button("Generate Project Plan"):
         except Exception:
             st.error("Something went wrong while running the agent.")
             st.code(traceback.format_exc())
+
