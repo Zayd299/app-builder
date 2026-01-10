@@ -44,70 +44,59 @@ def architect_agent(state: dict) -> dict:
     return {"task_plan": resp}
 
 def coder_agent(state: dict) -> dict:
-    coder_state: CoderState = state.get("coder_state")
+    task_plan = state["task_plan"]
+    step_idx = state.get("step_idx", 0)
+    steps = task_plan.implementation_steps
 
-    if coder_state is None:
-        coder_state = CoderState(
-            task_plan=state["task_plan"],
-            current_step_idx=0
-        )
+    # ✅ Stop condition (absolute, reliable)
+    if step_idx >= len(steps):
+        return state
 
-    steps = coder_state.task_plan.implementation_steps
-
-    if coder_state.current_step_idx >= len(steps):
-        return {"coder_state": coder_state, "status": "DONE"}
-
-    current_task = steps[coder_state.current_step_idx]
+    current_task = steps[step_idx]
 
     prompt = (
         "You are generating a frontend web application file.\n\n"
         f"File path: {current_task.filepath}\n\n"
         "RULES:\n"
-        "- Generate ONLY HTML, CSS, or JavaScript depending on the file.\n"
+        "- Generate ONLY valid HTML, CSS, or JavaScript depending on file.\n"
         "- Do NOT explain anything.\n"
         "- Output ONLY the file content.\n\n"
         "Now generate the full file content."
     )
 
-    # 🔥 Single LLM call (deterministic)
     content = llm.invoke(prompt).content
 
-    # 🔥 Correct tool usage (THIS FIX)
     write_file.run({
         "path": current_task.filepath,
         "content": content
     })
 
-    coder_state.current_step_idx += 1
-
-    if coder_state.current_step_idx >= len(steps):
-        return {"coder_state": coder_state, "status": "DONE"}
-
-    return {"coder_state": coder_state}
-
+    # ✅ Return NEW state, do not mutate
+    return {
+        "task_plan": task_plan,
+        "step_idx": step_idx + 1
+    }
 
 
 
 graph = StateGraph(dict)
+
 graph.add_node("planner", planner_agent)
 graph.add_node("architect", architect_agent)
 graph.add_node("coder", coder_agent)
 
 graph.add_edge("planner", "architect")
 graph.add_edge("architect", "coder")
+
 graph.add_conditional_edges(
     "coder",
-    lambda s: "END"
-    if s.get("coder_state") and
-       s["coder_state"].current_step_idx >= len(
-           s["coder_state"].task_plan.implementation_steps
-       )
-    else "coder",
-    {"END": END, "coder": "coder"}
+    lambda s: END if s["step_idx"] >= len(s["task_plan"].implementation_steps) else "coder",
+    {"coder": "coder", END: END}
 )
 
 graph.set_entry_point("planner")
 agent = graph.compile()
+
 
 
 
