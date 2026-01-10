@@ -53,10 +53,10 @@ def architect_agent(state: dict) -> dict:
 
 def coder_agent(state: dict) -> dict:
     task_plan = state["task_plan"]
+    user_prompt = state["user_prompt"]   # ✅ FIX 1
     step_idx = state.get("step_idx", 0)
     steps = task_plan.implementation_steps
 
-    # ✅ stop condition
     if step_idx >= len(steps):
         return state
 
@@ -84,7 +84,6 @@ MANDATORY RULES:
 Now generate the COMPLETE file content.
 """
 
-
     content = llm.invoke(prompt).content
 
     write_file.run({
@@ -92,9 +91,10 @@ Now generate the COMPLETE file content.
         "content": content
     })
 
-    # ✅ return NEW state (LangGraph requirement)
+    # ✅ FIX 2: pass user_prompt forward
     return {
         "task_plan": task_plan,
+        "user_prompt": user_prompt,
         "step_idx": step_idx + 1
     }
 
@@ -119,6 +119,7 @@ graph.add_conditional_edges(
 
 graph.set_entry_point("planner")
 agent = graph.compile()
+
 
 
 
