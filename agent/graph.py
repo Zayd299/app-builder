@@ -48,7 +48,7 @@ def coder_agent(state: dict) -> dict:
     step_idx = state.get("step_idx", 0)
     steps = task_plan.implementation_steps
 
-    # ✅ Stop condition (absolute, reliable)
+    # ✅ STOP CONDITION (absolute)
     if step_idx >= len(steps):
         return state
 
@@ -71,7 +71,7 @@ def coder_agent(state: dict) -> dict:
         "content": content
     })
 
-    # ✅ Return NEW state, do not mutate
+    # ✅ RETURN NEW STATE (NO MUTATION)
     return {
         "task_plan": task_plan,
         "step_idx": step_idx + 1
@@ -96,6 +96,7 @@ graph.add_conditional_edges(
 
 graph.set_entry_point("planner")
 agent = graph.compile()
+
 
 
 
