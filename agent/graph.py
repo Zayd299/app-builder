@@ -45,6 +45,7 @@ def architect_agent(state: dict) -> dict:
 
 def coder_agent(state: dict) -> dict:
     coder_state: CoderState = state.get("coder_state")
+
     if coder_state is None:
         coder_state = CoderState(
             task_plan=state["task_plan"],
@@ -52,49 +53,35 @@ def coder_agent(state: dict) -> dict:
         )
 
     steps = coder_state.task_plan.implementation_steps
+
     if coder_state.current_step_idx >= len(steps):
         return {"coder_state": coder_state, "status": "DONE"}
 
     current_task = steps[coder_state.current_step_idx]
 
-    MAX_CHARS = 2000
     try:
-        full_content = read_file.run(current_task.filepath)
-        existing_content = full_content[:MAX_CHARS]
+        existing_content = read_file.run(current_task.filepath)[:2000]
     except Exception:
         existing_content = ""
 
-    task_desc = current_task.task_description[:500]
-
     react_agent = create_react_agent(
         llm,
-        [read_file, write_file, list_files, get_current_directory]
+        [read_file, write_file, list_files, get_current_directory],
+        max_iterations=1  # 🔥 THIS IS THE KEY
     )
 
     react_agent.invoke({
         "messages": [
+            {"role": "system", "content": coder_system_prompt()},
             {
-                "role": "system",
-                "content": coder_system_prompt()
-            },
-            {
-    "role": "user",
-    "content": (
-        "You are writing a code file.\n\n"
-        f"Task: {task_desc}\n"
-        f"File path: {current_task.filepath}\n\n"
-        "RULES:\n"
-        "- You MUST use the tool write_file.\n"
-        "- Tool arguments MUST be valid JSON.\n"
-        "- Write the COMPLETE file content.\n"
-        "- Do NOT import files that do not exist.\n"
-        "- Do NOT explain anything.\n\n"
-        "Existing content (may be empty):\n"
-        f"{existing_content}\n\n"
-        "Now write the file."
-    )
-}
-
+                "role": "user",
+                "content": (
+                    f"Write the full content for {current_task.filepath}.\n"
+                    "Use write_file(path, content).\n"
+                    "Do not explain.\n\n"
+                    f"Existing content:\n{existing_content}"
+                )
+            }
         ]
     })
 
@@ -102,9 +89,8 @@ def coder_agent(state: dict) -> dict:
 
     if coder_state.current_step_idx >= len(steps):
         return {"coder_state": coder_state, "status": "DONE"}
-    
-    return {"coder_state": coder_state}
 
+    return {"coder_state": coder_state}
 
 
 
@@ -123,6 +109,7 @@ graph.add_conditional_edges(
 
 graph.set_entry_point("planner")
 agent = graph.compile()
+
 
 
 
