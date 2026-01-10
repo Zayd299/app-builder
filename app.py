@@ -35,8 +35,10 @@ if st.button("Generate Project"):
 
             result = agent.invoke(
                 {"user_prompt": user_prompt},
-                {"recursion_limit": safe_limit}
+                {"recursion_limit": 5}
             )
+
+
 
            
             st.success("Project generated successfully!")
@@ -61,6 +63,7 @@ if st.button("Generate Project"):
         except Exception:
             st.error("Something went wrong while running the agent.")
             st.code(traceback.format_exc())
+
 
 
 
