@@ -20,7 +20,7 @@ set_debug(False)
 set_verbose(False)
 
 llm = ChatGroq(
-    model="llama3-70b-8192",
+    model="mixtral-8x7b-32768",
     temperature=0
 )
 
@@ -93,3 +93,4 @@ graph.add_conditional_edges(
 
 graph.set_entry_point("planner")
 agent = graph.compile()
+
