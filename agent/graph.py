@@ -54,7 +54,6 @@ def coder_agent(state: dict) -> dict:
 
     steps = coder_state.task_plan.implementation_steps
 
-    # ✅ TERMINATION
     if coder_state.current_step_idx >= len(steps):
         return {"coder_state": coder_state, "status": "DONE"}
 
@@ -64,20 +63,20 @@ def coder_agent(state: dict) -> dict:
         "You are generating a frontend web application file.\n\n"
         f"File path: {current_task.filepath}\n\n"
         "RULES:\n"
-        "- Generate ONLY HTML, CSS, or JavaScript (depending on file).\n"
+        "- Generate ONLY HTML, CSS, or JavaScript depending on the file.\n"
         "- Do NOT explain anything.\n"
         "- Output ONLY the file content.\n\n"
         "Now generate the full file content."
     )
 
-    # 🔥 SINGLE LLM CALL (NO LOOP)
+    # 🔥 Single LLM call (deterministic)
     content = llm.invoke(prompt).content
 
-    # 🔥 DIRECT TOOL CALL (NO REACT)
-    write_file.run(
-        path=current_task.filepath,
-        content=content
-    )
+    # 🔥 Correct tool usage (THIS FIX)
+    write_file.run({
+        "path": current_task.filepath,
+        "content": content
+    })
 
     coder_state.current_step_idx += 1
 
@@ -104,6 +103,7 @@ graph.add_conditional_edges(
 
 graph.set_entry_point("planner")
 agent = graph.compile()
+
 
 
 
