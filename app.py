@@ -31,7 +31,7 @@ if st.button("Generate Project"):
 
     with st.spinner("Running agent graph..."):
         try:
-            safe_limit = 5
+            safe_limit = 10
 
             result = agent.invoke(
                 {"user_prompt": user_prompt},
@@ -61,5 +61,6 @@ if st.button("Generate Project"):
         except Exception:
             st.error("Something went wrong while running the agent.")
             st.code(traceback.format_exc())
+
 
 
